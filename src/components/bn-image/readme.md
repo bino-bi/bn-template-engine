@@ -15,6 +15,10 @@ Displays an image from a URL or a registered [`<bn-asset>`](../bn-asset/readme.m
 
 If `source` is an HTTP/HTTPS URL, it is used directly. Otherwise, it is looked up in the asset store by name.
 
+## Sizing
+
+The image fills the slot it is placed in and keeps its aspect ratio. A large image is scaled down until it fits, a small one is scaled up, and nothing is cut off. The image sits at the top left of the slot. An SVG needs a `viewBox`; `width` and `height` on its root element are optional.
+
 <!-- Auto Generated Below -->
 
 

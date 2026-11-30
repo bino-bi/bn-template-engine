@@ -1,10 +1,18 @@
+// Takes the size of its slot. Without a definite size the host shrinks to the
+// image, so a viewBox-only SVG got width 0 and a large image ran past the slot.
 :host {
-  display: inline-block;
+  display: block;
+  width: 100%;
+  height: 100%;
   position: relative;
   overflow: hidden;
 }
 
+// Top left, not centred: images that already fit keep their place.
 img {
-  max-width: 100%;
-  height: auto;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: left top;
 }
