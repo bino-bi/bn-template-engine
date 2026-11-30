@@ -164,6 +164,7 @@ All notable changes to this project will be documented in this file. See [standa
 
 ### Fixed
 
+- `bn-image`: the image fills its slot, keeps its aspect ratio and is never cut off. Large images are scaled down, small ones up, and the image sits at the top left of the slot. Before, an SVG with only a `viewBox` was drawn with width 0 and was invisible, and a large image ran past its slot in page slots and grid cells. In a `bn-tree` node an image now takes the full node width, so a tall one can make the tree taller.
 - `bn-layout-page`, `bn-layout-card`: the `selected-style` of a page or card now reaches its title, message, footer and body. Before, they used the `_default` style only, so for example a font set in the selected style did not apply to the title block, and the annotation lists and comments in the body took the font, size and colours of `_default`.
 - `bn-chart-bubble`: `bubble-scale-overflow` was reported for every bubble of a scaling group that hung out of its panel, also when the bubble was small and only stood near the edge. A bubble may leave the plot. The warning now names only bubbles that are wider or higher than their panel, where the scale of the group is too large.
 - `bn-chart-time` and the other charts with `varianceStyles`: a `neu` entry was only read when the style also had a `pp` key. It is read on its own now.
