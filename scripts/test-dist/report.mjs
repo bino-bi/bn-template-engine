@@ -503,3 +503,53 @@ test("rule set: name and colorIndex change the scenario in table, time chart and
   // the other scenario is untouched
   assert.ok(look.timeBars.includes("#404040") && look.timeLabels.includes("AC"));
 });
+
+test("image: fills its slot, keeps the aspect ratio and sits at the top left", async () => {
+  const svg = (attrs, w, h) =>
+    "data:image/svg+xml;base64," +
+    Buffer.from(
+      `<svg xmlns="http://www.w3.org/2000/svg" ${attrs}><rect width="${w}" height="${h}" fill="red"/></svg>`,
+    ).toString("base64");
+  const sources = [
+    // only a viewBox: no intrinsic width, used to be drawn with width 0
+    svg('viewBox="0 0 29.2 39"', 29.2, 39),
+    // larger than the slot: used to run past it
+    svg('width="1000" height="600" viewBox="0 0 5 3"', 5, 3),
+    // smaller than the slot
+    svg('width="20" height="10"', 20, 10),
+  ];
+  const images = (prefix) =>
+    sources.map((source, index) => `<bn-image slot="${prefix}${index}" source="${source}"></bn-image>`).join("");
+  const { page } = await open(
+    `<bn-layout-page page-layout="2x2">${images("slot-")}` +
+      `<bn-layout-card slot="slot-3" card-layout="2x2">${images("card-slot-")}</bn-layout-card></bn-layout-page>`,
+  );
+  await until(page, () =>
+    [...document.querySelectorAll("bn-image")].every((el) => el.shadowRoot.querySelector("img")?.complete),
+  );
+
+  const boxes = await page.$$eval("bn-image", (els) =>
+    els.map((el) => {
+      const img = el.shadowRoot.querySelector("img");
+      const style = getComputedStyle(img);
+      const cell = el.assignedSlot.parentElement.getBoundingClientRect();
+      const box = img.getBoundingClientRect();
+      return {
+        cell: { left: cell.left, top: cell.top, width: cell.width, height: cell.height },
+        box: { left: box.left, top: box.top, width: box.width, height: box.height },
+        objectFit: style.objectFit,
+        objectPosition: style.objectPosition,
+      };
+    }),
+  );
+  assert.equal(boxes.length, 6);
+  for (const { cell, box, objectFit, objectPosition } of boxes) {
+    const info = JSON.stringify({ cell, box });
+    assert.ok(cell.width > 50 && cell.height > 50, info);
+    // the element box is the cell; object-fit draws the picture inside it uncut, with its own ratio
+    assert.ok(close(box.left, cell.left) && close(box.top, cell.top), info);
+    assert.ok(close(box.width, cell.width) && close(box.height, cell.height), info);
+    assert.equal(objectFit, "contain");
+    assert.equal(objectPosition, "0% 0%");
+  }
+});
