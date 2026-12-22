@@ -168,7 +168,7 @@ export namespace Components {
          */
         "compareWith": string;
         /**
-          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning.
+          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning. Of several names, separated by commas, only the first is drawn. The others give the warning `WARN_datasets_ignored`.
          */
         "datasets"?: string;
         /**
@@ -358,7 +358,7 @@ export namespace Components {
          */
         "chartTitle": string;
         /**
-          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning.
+          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning. Of several names, separated by commas, only the first is drawn. The others give the warning `WARN_datasets_ignored`.
          */
         "datasets"?: string;
         /**
@@ -527,7 +527,7 @@ export namespace Components {
          */
         "chartTitle": string;
         /**
-          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning.
+          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning. Of several names, separated by commas, only the first is drawn. The others give the warning `WARN_datasets_ignored`.
          */
         "datasets"?: string;
         /**
@@ -708,7 +708,7 @@ export namespace Components {
          */
         "dataFormatPercentSign": boolean;
         /**
-          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning.
+          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning. Of several names, separated by commas, only the first is drawn. The others give the warning `WARN_datasets_ignored`.
          */
         "datasets"?: string;
         /**
@@ -1091,7 +1091,7 @@ export namespace Components {
          */
         "dataFormatPercentSign": boolean;
         /**
-          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning.
+          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning. Of several names, separated by commas, only the first is drawn. The others give the warning `WARN_datasets_ignored`.
          */
         "datasets"?: string;
         /**
@@ -2026,7 +2026,7 @@ export namespace Components {
          */
         "dataFormatPercentSign": boolean;
         /**
-          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning.
+          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning. Of several names, separated by commas, only the first is drawn. The others give the warning `WARN_datasets_ignored`.
          */
         "datasets"?: string;
         /**
@@ -3126,7 +3126,7 @@ declare namespace LocalJSX {
          */
         "compareWith"?: string;
         /**
-          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning.
+          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning. Of several names, separated by commas, only the first is drawn. The others give the warning `WARN_datasets_ignored`.
          */
         "datasets"?: string;
         /**
@@ -3307,7 +3307,7 @@ declare namespace LocalJSX {
          */
         "chartTitle"?: string;
         /**
-          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning.
+          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning. Of several names, separated by commas, only the first is drawn. The others give the warning `WARN_datasets_ignored`.
          */
         "datasets"?: string;
         /**
@@ -3467,7 +3467,7 @@ declare namespace LocalJSX {
          */
         "chartTitle"?: string;
         /**
-          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning.
+          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning. Of several names, separated by commas, only the first is drawn. The others give the warning `WARN_datasets_ignored`.
          */
         "datasets"?: string;
         /**
@@ -3639,7 +3639,7 @@ declare namespace LocalJSX {
          */
         "dataFormatPercentSign"?: boolean;
         /**
-          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning.
+          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning. Of several names, separated by commas, only the first is drawn. The others give the warning `WARN_datasets_ignored`.
          */
         "datasets"?: string;
         /**
@@ -4013,7 +4013,7 @@ declare namespace LocalJSX {
          */
         "dataFormatPercentSign"?: boolean;
         /**
-          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning.
+          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning. Of several names, separated by commas, only the first is drawn. The others give the warning `WARN_datasets_ignored`.
          */
         "datasets"?: string;
         /**
@@ -4928,7 +4928,7 @@ declare namespace LocalJSX {
          */
         "dataFormatPercentSign"?: boolean;
         /**
-          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning.
+          * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name that starts with `$` reads a `<bn-datasource>` directly, which gives a warning. Of several names, separated by commas, only the first is drawn. The others give the warning `WARN_datasets_ignored`.
          */
         "datasets"?: string;
         /**

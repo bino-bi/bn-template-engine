@@ -41,6 +41,24 @@ const warnIfDatasource = (component: any, datasources: string[]) => {
   }
 };
 
+const WARN_IGNORED_ID = "WARN_datasets_ignored";
+
+/** Warns that a component which draws one dataset was given more than one name. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const warnIfIgnored = (component: any, drawn: string, ignored: string[]) => {
+  const errors = component.errors;
+  if (!errors) return;
+  if (ignored.length > 0) {
+    errors.addOrReplace({
+      id: WARN_IGNORED_ID,
+      type: "warning",
+      message: `datasets: only the first name "${drawn}" is drawn. Ignored: "${ignored.join(", ")}".`,
+    });
+  } else {
+    errors.remove(WARN_IGNORED_ID);
+  }
+};
+
 /**
  * Mixin that subscribes a Stencil component to one or more datasets/datasources.
  *
@@ -58,6 +76,8 @@ const warnIfDatasource = (component: any, datasources: string[]) => {
  * @param component - The Stencil component instance (must expose a host element via `@Element()`)
  * @param onUpdate - Callback invoked with `(name, data)` whenever a subscribed dataset or datasource changes
  * @param onMetaUpdate - Optional callback invoked with `(name, meta)` when DatasetMeta changes for a subscribed dataset
+ * @param options - `single`: the component draws one dataset. Only the first name that is not empty is read,
+ *   the others are reported with `WARN_datasets_ignored`.
  * @returns A function to programmatically replace the list of subscribed dataset names
  */
 const withDataset = (
@@ -65,6 +85,7 @@ const withDataset = (
   component: any,
   onUpdate: (name: string, data: unknown) => void,
   onMetaUpdate?: (name: string, meta: DatasetMeta) => void,
+  { single = false }: { single?: boolean } = {},
 ) => {
   let dbUnsubs: (() => void)[] = [];
   let subscriptionMeta: () => void;
@@ -83,7 +104,14 @@ const withDataset = (
       // the names changed: start empty, or the component keeps the data of a name that is gone
       onUpdate("", []);
     }
-    [datasources, datasets] = partition((s) => s.startsWith("$"), bound.split(","));
+    let names = bound.split(",");
+    if (single) {
+      // before the split into datasources and datasets, which loses the order of the list
+      const [first, ...ignored] = new Set(names.filter((name) => name.trim() !== ""));
+      warnIfIgnored(component, first, ignored);
+      names = first === undefined ? [] : [first];
+    }
+    [datasources, datasets] = partition((s) => s.startsWith("$"), names);
     warnIfDatasource(component, datasources);
     rebind();
   };
