@@ -69,7 +69,7 @@ export class ChartBubble {
   // @ts-ignore - Required by mixins (withComponentStatus, withHasError, withComponentStyle)
   @Element() private element: HTMLElement;
 
-  /** Active dataset name (the last subscribed dataset to fire `onUpdate`). */
+  /** Active dataset name: the first name in `datasets`, without the `$` of a datasource. */
   @State() private datasetName: string = "";
   /** Bumped on every data update so Stencil re-renders even when the name is unchanged. */
   @State() private dataVersion: number = 0;
@@ -90,7 +90,8 @@ export class ChartBubble {
   /**
    * Name of the dataset to render (the `name` of a `<bn-dataset>`). A name
    * that starts with `$` reads a `<bn-datasource>` directly, which gives a
-   * warning.
+   * warning. Of several names, separated by commas, only the first is drawn.
+   * The others give the warning `WARN_datasets_ignored`.
    */
   @Prop({ reflect: true }) datasets?: string;
 
@@ -373,6 +374,7 @@ export class ChartBubble {
       (_name, meta) => {
         this.datasetMeta = meta;
       },
+      { single: true },
     );
     this.errors = withHasError(this);
     withScalingGroup(this);
