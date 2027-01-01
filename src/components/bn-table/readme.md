@@ -39,6 +39,8 @@ Add computed variance columns. See the [Data Model](../../../doc/data-model.md) 
 <bn-table scenarios="ac1,pl1" variances="dac1_pl1_pos,drac1_pl1_pos"></bn-table>
 ```
 
+A variance is always base minus delta of the values shown in its own row, in every kind of row: entry, REST, group sum, running result, total, thereof and interval block. It is never the sum of other variances. A relative variance is this difference divided by the absolute value of the delta. A source row with only one of the two values still counts: 60 and 50 in January and no actual value against 50 in February give 60 - 100 = -40. When one side has no value at all in the row, the variance stays empty. An empty value is not a 0. `partof` rows are different, they show the change of the share.
+
 A variance that prints as zero at the displayed digits (for example `0.04` at one decimal digit) has no sign and no direction color. Its cell has the class `zero`.
 
 ## Table Types
@@ -158,6 +160,7 @@ Notes:
 - Thin lines join the end of a bar to the start of the bar in the next row, also beside thereof rows and across the gap after a sum row. A row without a bar between two bars (a group title, a partof row, a row without a value) breaks the line there, and only there: a partof row breaks the line below its parent, not the one above it.
 - The column scales to fit the whole walk and measures its labels like a scenario waterfall column. `unit-scaling` does not apply, so the bar lengths cannot be compared with plain variance bars of another table.
 - A label inside the walk can stand on the axis or on a line that passes its row. The line is then interrupted over the height of the text and goes on above and below it.
+- The walk does not end at the sum when a category has no base or no delta at all. Such a row has no variance and so no bar, but its value is in the sum.
 - A column where every variance is zero has no walk. Its rows print the zero as a number.
 - With `interval` or `columnthereof` the attribute has no effect and the column keeps plain bars.
 
