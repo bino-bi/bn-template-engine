@@ -14,7 +14,7 @@ import { TableDrillGroup } from "../model/TableDrillGroup";
 import { Order } from "../../../../components";
 import { OrderToken, parseOrderToken } from "../../../../utils/model/Order";
 import { Scenarios } from "../../../../utils/constants";
-import { QueryColumnNames, VarianceScenario } from "../../../../utils/model";
+import { QueryColumnNames, variancesScenarios, VarianceScenario } from "../../../../utils/model";
 import { DataQueryResultRow, DataQueryMetaRow } from "../../../../utils/model/DataQueryResultRow";
 import { AlaSQLDatabase } from "../../../../context/scopedDb";
 import { NOT_AVAILABLE, relativeVariance } from "../../../../utils/relativeVariance";
@@ -61,8 +61,8 @@ export class DataQuery {
    * 3. For each group: generate header row, data rows, REST overflow row, and group sum row
    * 4. Append a total sum row (if table type requires it)
    * 5. Execute all accumulated SQL statements against the input data
-   * 6. Detect NaN cells (aggregated cells with zero contributing rows)
-   * 7. Inject thereof/partof drill rows and column-level drill columns
+   * 6. Inject thereof drill rows, then detect NaN cells (aggregated cells with zero contributing rows)
+   * 7. Inject partof drill rows and column-level drill columns
    * 8. Calculate REST columns (parent minus drilled children)
    * 9. Divide absolute variances by their denominator to produce relative variances
    *
@@ -182,8 +182,9 @@ export class DataQuery {
       this.accumulateGroupSums(res, [...new Set(this.exctractScenarioNames(scenariosSUMQuery))]);
     }
 
-    this.detectNaNCells(this.config.scenarios, res);
     this.createThereOfDrillRows(scenarios, attributesSQL, order, res);
+    // before the partof rows, whose counters are shares
+    this.detectNaNCells(this.config.scenarios, res);
     this.createPartOfDrillRows(scenarios, order, sumGroupQueries, res);
 
     this.createIntervalColumns(res);
@@ -1025,8 +1026,8 @@ export class DataQuery {
 
   /**
    * The select list of the scenarios. A partof row needs both sides of every variance, also when they
-   * are not shown, and a bar column needs the scenario of its `barColumnParts`. Those come without
-   * their `_cnt`, so the NaN detection of the other rows does not change.
+   * are not shown, and a bar column needs the scenario of its `barColumnParts`. Of these, only the sides
+   * of a shown variance have a `_cnt`: without it the NaN detection would read an empty side as 0.
    */
   private scenariosSQL(isSumRow: boolean): string {
     const shown = this.config.scenarios;
@@ -1047,6 +1048,11 @@ export class DataQuery {
     for (const scenario of hidden) {
       if (!shown.includes(scenario)) {
         sql.push(this.translateScenarioSQL(scenario, isSumRow, this.config.type).split(", COUNT(")[0]);
+      }
+    }
+    for (const side of variancesScenarios(shown)) {
+      if (!shown.includes(side)) {
+        sql.push(`COUNT(ISNULL(${side})) as ${side}_cnt`);
       }
     }
     return sql.toString();
@@ -1077,18 +1083,22 @@ export class DataQuery {
    *   operation are subtracted from the aggregate.
    * - **Relative variances** (`dr_*`): additionally select the delta denominator column
    *   so `calculateRelativeVariances` can divide later.
+   * - **Variances** read an empty side as 0, so the sum is `SUM(base) - SUM(delta)` also when a source
+   *   row has only one of the two values. The `_cnt` columns keep a row without any value empty.
    * - A companion `_cnt` column (COUNT of non-null values) is emitted for NaN detection.
    */
   private translateScenarioSQL(scenario: string, isSumRow: boolean, type: TableType): string {
     const scenarios = new VarianceScenario(scenario);
+    // no comma and no lowercase "as" in here, exctractScenarioNames splits the select list at both
+    const value = (slot: string) => `(CASE WHEN ${slot} IS NULL THEN 0 ELSE ${slot} END)`;
+    const base = value(scenarios.base);
+    const delta = value(scenarios.delta);
 
     if (TableType.OPT === type || TableType.OPTNOTOTAL === type) {
       if (scenarios.isValid) {
         // sum rows show signed scenario values, so their variances must be signed too
         const sign = isSumRow ? " * transformOperator(operation)" : "";
-        const variance = isSumRow
-          ? `SUM((${scenarios.base} - ${scenarios.delta})${sign}) as ${scenario}`
-          : `SUM(${scenarios.base} - ${scenarios.delta}) as ${scenario}`;
+        const variance = `SUM((${base} - ${delta})${sign}) as ${scenario}`;
         if (scenarios.type === "dr") {
           return `${variance}, SUM(${scenarios.delta}${sign}) as dr_${scenarios.delta}`;
         } else {
@@ -1105,9 +1115,9 @@ export class DataQuery {
 
     if (scenarios.isValid) {
       if (scenarios.type === "dr") {
-        return `SUM((${scenarios.base}  * transformOperator(operation)) - (${scenarios.delta}  * transformOperator(operation))) as ${scenario}, SUM(${scenarios.delta} * transformOperator(operation)) as dr_${scenarios.delta}`;
+        return `SUM((${base} * transformOperator(operation)) - (${delta} * transformOperator(operation))) as ${scenario}, SUM(${scenarios.delta} * transformOperator(operation)) as dr_${scenarios.delta}`;
       } else {
-        return `SUM((${scenarios.base}  * transformOperator(operation))- (${scenarios.delta} * transformOperator(operation))) as ${scenario}`;
+        return `SUM((${base} * transformOperator(operation)) - (${delta} * transformOperator(operation))) as ${scenario}`;
       }
     }
 

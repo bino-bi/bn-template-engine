@@ -362,7 +362,7 @@ describe("IBCS Table running sums and thereof rows above their parent", () => {
         ]);
         expect(await sums(true)).toEqual([
           ["A", "10.0", "-", "-"],
-          ["B", "15.0", "1.0", "25%"],
+          ["B", "15.0", "11.0", "275%"],
         ]);
       });
 
@@ -374,7 +374,7 @@ describe("IBCS Table running sums and thereof rows above their parent", () => {
 
         const off = await sums(false);
         expect(off[0].slice(1)).toEqual(["10.0", "-", "-"]);
-        expect(await sums(true)).toEqual([off[0], ["B", "15.0", "1.0", "25%"]]);
+        expect(await sums(true)).toEqual([off[0], ["B", "15.0", "11.0", "275%"]]);
       });
     });
 
