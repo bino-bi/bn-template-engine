@@ -183,7 +183,7 @@ When `<bn-table>` processes data, it generates additional rows:
 
 ## Count Fields
 
-Each scenario has a corresponding `_cnt` field (e.g., `ac1_cnt`) that tracks the number of non-null values. These are used internally for variance validation - a variance is only computed when both the base and delta scenarios have data.
+Each scenario has a corresponding `_cnt` field (e.g., `ac1_cnt`) that tracks the number of non-null values. These are used internally for variance validation - a variance is only computed when both the base and delta scenarios have data in the printed row. They do not need to be in the same source row: the variance is the sum of the base minus the sum of the delta. When the count of one side is 0, the variance stays empty.
 
 ## Complete Example
 
